@@ -15,6 +15,10 @@ export function registerUsageRoutes(app: FastifyInstance, dataset: DatasetLoadRe
     return { status: "ok" };
   });
 
+  app.get("/", async () => {
+    return { status: "ok" };
+  });
+
   app.get("/api/services", async () => {
     return getFilterMeta(dataset.records);
   });
