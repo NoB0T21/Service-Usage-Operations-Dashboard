@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowUpDown } from "lucide-react";
+import { env } from "../../../config/env";
 import type { ServiceHealthStatus, ServiceSummaryRow } from "../types/dashboard.types";
 
 interface ServiceTableProps {
@@ -147,9 +148,9 @@ export function ServiceTable({ rows, selectedService, onSelectService }: Service
                   <td className="px-3 py-3 text-right font-mono text-xs">
                     <span
                       className={
-                        row.errorRatePct >= 1.0
+                        row.errorRatePct >= env.thresholds.tableErrorCriticalPct
                           ? "font-semibold text-rose-400"
-                          : row.errorRatePct >= 0.75
+                          : row.errorRatePct >= env.thresholds.errorWarningPct
                             ? "text-amber-300"
                             : "text-slate-200"
                       }

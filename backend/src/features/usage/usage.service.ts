@@ -1,3 +1,4 @@
+import { env } from "../../config/env.js";
 import { enumerateDateRange, normalizeServiceName } from "./usage.loader.js";
 import type {
   CleanUsageRecord,
@@ -175,8 +176,8 @@ export function generateServiceAlerts(records: CleanUsageRecord[]): ServiceAlert
 
     let hasRegressionAlert = false;
 
-    if (count >= 6) {
-      const recentCount = Math.max(3, Math.floor(count / 3));
+    if (count >= env.alerts.minDaysForRegression) {
+      const recentCount = Math.max(env.alerts.recentMinDays, Math.floor(count / 3));
       const historical = sorted.slice(0, count - recentCount);
       const recent = sorted.slice(count - recentCount);
 
@@ -191,9 +192,15 @@ export function generateServiceAlerts(records: CleanUsageRecord[]): ServiceAlert
       const recentP95 = computeWeightedP95Ms(recent);
 
       const errWorsened =
-        recentErrRate >= 1.5 && histErrRate > 0 && recentErrRate / histErrRate >= 2;
+        recentErrRate >= env.alerts.errorRateMinPct &&
+        histErrRate > 0 &&
+        recentErrRate / histErrRate >= env.alerts.errorRateMultiplier;
       const latencyWorsened =
-        recentP95 !== null && histP95 !== null && histP95 > 0 && recentP95 >= 500 && recentP95 / histP95 >= 2;
+        recentP95 !== null &&
+        histP95 !== null &&
+        histP95 > 0 &&
+        recentP95 >= env.alerts.latencyMinMs &&
+        recentP95 / histP95 >= env.alerts.latencyMultiplier;
 
       if (errWorsened || latencyWorsened) {
         hasRegressionAlert = true;
@@ -206,7 +213,9 @@ export function generateServiceAlerts(records: CleanUsageRecord[]): ServiceAlert
             : null;
 
         const severity =
-          (errWorsened && latencyWorsened) || latestErrRate >= 2 || (latest.p95_ms ?? 0) >= 1000
+          (errWorsened && latencyWorsened) ||
+          latestErrRate >= env.alerts.criticalErrorRatePct ||
+          (latest.p95_ms ?? 0) >= env.alerts.criticalLatencyMs
             ? "critical"
             : "warning";
 
@@ -245,7 +254,7 @@ export function generateServiceAlerts(records: CleanUsageRecord[]): ServiceAlert
     }
 
     // Persistent baseline high latency (explicitly distinct from recent regressions)
-    if (!hasRegressionAlert && overallP95 !== null && overallP95 >= 750) {
+    if (!hasRegressionAlert && overallP95 !== null && overallP95 >= env.alerts.baselineLatencyMs) {
       alerts.push({
         id: `${service}-baseline-latency`,
         service,

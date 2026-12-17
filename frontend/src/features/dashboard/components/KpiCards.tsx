@@ -1,4 +1,5 @@
 import { Activity, AlertTriangle, Gauge } from "lucide-react";
+import { env } from "../../../config/env";
 import type { KpiSummary } from "../types/dashboard.types";
 
 interface KpiCardsProps {
@@ -23,18 +24,18 @@ function formatCurrency(value: number): string {
 
 export function KpiCards({ kpis, daysCount }: KpiCardsProps) {
   const errTone =
-    kpis.errorRatePct >= 1.5
+    kpis.errorRatePct >= env.thresholds.errorCriticalPct
       ? "text-rose-400"
-      : kpis.errorRatePct >= 0.75
+      : kpis.errorRatePct >= env.thresholds.errorWarningPct
         ? "text-amber-400"
         : "text-emerald-400";
 
   const p95Tone =
     kpis.weightedP95Ms === null
       ? "text-slate-300"
-      : kpis.weightedP95Ms >= 500
+      : kpis.weightedP95Ms >= env.thresholds.p95CriticalMs
         ? "text-rose-400"
-        : kpis.weightedP95Ms >= 250
+        : kpis.weightedP95Ms >= env.thresholds.p95WarningMs
           ? "text-amber-400"
           : "text-sky-400";
 

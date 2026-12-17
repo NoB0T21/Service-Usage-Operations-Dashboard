@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { env } from "../../config/env.js";
 import type {
   CleanUsageRecord,
   DataQualitySummary,
@@ -10,13 +9,7 @@ import type {
   RawUsageRecord,
 } from "./usage.types.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-export const DEFAULT_DATASET_PATH = path.resolve(
-  __dirname,
-  "../../../data/service-usage.json",
-);
+export const DEFAULT_DATASET_PATH = env.datasetPath;
 
 export function normalizeServiceName(service: string): string {
   return service.trim().toLowerCase();

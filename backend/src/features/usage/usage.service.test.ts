@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildApp } from "../../app.js";
 import { cleanUsageDataset, loadUsageDataset } from "./usage.loader.js";
 import {
   aggregateDailySeries,
@@ -320,5 +321,27 @@ describe("usage.service - metrics and operational alerts", () => {
     expect(reportsAlert).toBeDefined();
     expect(reportsAlert?.category).toBe("baseline");
     expect(reportsAlert?.severity).toBe("warning");
+  });
+
+  it("enforces configured FRONTEND_URL origin in CORS policy", async () => {
+    const dataset = await loadUsageDataset();
+    const app = await buildApp(dataset, { corsOrigins: ["http://localhost:5173"] });
+
+    const allowedRes = await app.inject({
+      method: "GET",
+      url: "/api/health",
+      headers: { origin: "http://localhost:5173" },
+    });
+    expect(allowedRes.statusCode).toBe(200);
+    expect(allowedRes.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
+
+    const blockedRes = await app.inject({
+      method: "GET",
+      url: "/api/health",
+      headers: { origin: "http://unauthorized.example" },
+    });
+    expect(blockedRes.headers["access-control-allow-origin"]).toBeUndefined();
+
+    await app.close();
   });
 });
