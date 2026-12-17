@@ -6,9 +6,12 @@ async function start() {
   const dataset = await loadUsageDataset(env.datasetPath);
   const app = await buildApp(dataset, { corsOrigins: env.corsOrigins });
 
-  await app.listen({ port: env.port, host: env.host });
+  const port = Number(process.env.PORT ?? env.port);
+  const host = env.host || "0.0.0.0";
+
+  await app.listen({ port, host });
   console.log(
-    `Backend listening on http://localhost:${env.port} (CORS origins: ${env.corsOrigins.join(", ")}, loaded ${dataset.dataQuality.cleanRecordCount}/${dataset.dataQuality.rawRecordCount} records)`,
+    `Backend listening on http://localhost:${port} (CORS origins: ${env.corsOrigins.join(", ")}, loaded ${dataset.dataQuality.cleanRecordCount}/${dataset.dataQuality.rawRecordCount} records)`,
   );
 }
 
